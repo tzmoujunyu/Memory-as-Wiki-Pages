@@ -1,0 +1,13 @@
+.env
+.claude/
+.DS_Store
+node_modules/
+
+ref/
+docs/
+
+data/memwiki.db
+data/*.db
+data/*.sqlite
+data/*.sqlite-*
+data/proposals.json

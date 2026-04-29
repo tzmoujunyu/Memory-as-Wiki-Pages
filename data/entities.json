@@ -1,0 +1,591 @@
+{
+  "entities": [
+    {
+      "id": "alice-chen",
+      "name": "Alice Chen",
+      "url": "entities/alice-chen.html",
+      "community": "Work",
+      "communities": ["Work", "Personal"],
+      "rules": [
+        {
+          "id": "rule-alice-001",
+          "content": "Always CC Alice on any design decision email, even informal ones.",
+          "importance": "high",
+          "verified": true,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-alice-002",
+          "content": "Alice reviews PRs only on Tuesday and Thursday mornings. Do not request urgent reviews on other days without prior notice.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-alice-003",
+          "content": "Prefers Figma links over screenshots when sharing design assets.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-alice-004",
+          "content": "Gets frustrated when meetings run over schedule. Always leave 5 min buffer in any meeting Alice is invited to.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-alice-005",
+          "content": "Currently ramping up on TypeScript. Avoid assuming deep TS knowledge in technical discussions.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-alice-006",
+          "content": "Prefers async communication on Fridays — she works remotely and has reduced meeting availability.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-alice-007",
+          "content": "Responds best to feedback framed as questions rather than directives.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-alice-008",
+          "content": "Alice uses she/her pronouns.",
+          "importance": "high",
+          "verified": true,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-alice-009",
+          "content": "Has a strong preference for written agendas before any call.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-alice-010",
+          "content": "Dislikes Slack voice messages — always use text.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bob-martinez",
+      "name": "Bob Martinez",
+      "url": "entities/bob-martinez.html",
+      "community": "Work",
+      "communities": ["Work"],
+      "rules": [
+        {
+          "id": "rule-bob-001",
+          "content": "Bob makes final calls on all infrastructure spend above $500/mo. Escalate to him early, not at decision time.",
+          "importance": "high",
+          "verified": true,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-bob-002",
+          "content": "Prefers bullet-point summaries over prose in async updates. Keep updates under 200 words.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-bob-003",
+          "content": "Strongly dislikes being added to Slack threads retroactively. Loop him in at the start or not at all.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-bob-004",
+          "content": "Has veto power on external vendor contracts. Never commit to a vendor without a Bob sign-off, even informally.",
+          "importance": "high",
+          "verified": true,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-bob-005",
+          "content": "Currently under pressure from exec team re: on-call incident rate. Frame infrastructure proposals in terms of reliability impact.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-bob-006",
+          "content": "Takes two weeks off in late December every year. Plan any Q4 approvals before December 15.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coding-preferences",
+      "name": "Coding Preferences",
+      "url": "entities/coding-preferences.html",
+      "community": "Work",
+      "communities": ["Work"],
+      "rules": [
+        {
+          "id": "rule-code-001",
+          "content": "Use TypeScript strict mode. Never disable strict checks with @ts-ignore without a comment explaining why.",
+          "importance": "high",
+          "verified": true,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-code-002",
+          "content": "Prefer named exports over default exports in all new modules.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-code-003",
+          "content": "All async functions must handle errors explicitly — no unhandled promise rejections. Use Result types or try/catch, document the choice.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-code-004",
+          "content": "Variable naming: avoid abbreviations except universally understood ones (i, j, e, err, ctx). Write out full names.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-code-005",
+          "content": "Git commits: imperative mood, present tense. \"Add feature\" not \"Added\" or \"Adding\". Max 72 chars in subject line.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-code-006",
+          "content": "No console.log left in production code. Use the project logger.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-code-007",
+          "content": "Tests go in __tests__ directories adjacent to source. File name mirrors source: foo.ts → __tests__/foo.test.ts",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-code-008",
+          "content": "When in doubt about file organization, ask before creating new top-level directories. The project structure has intentional constraints.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "communication-style",
+      "name": "Communication Style",
+      "url": "entities/communication-style.html",
+      "community": "Personal",
+      "communities": ["Personal"],
+      "rules": [
+        {
+          "id": "rule-comm-001",
+          "content": "Default to written async communication. Voice or video only when async would take more than 3 back-and-forths.",
+          "importance": "high",
+          "verified": true,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-comm-002",
+          "content": "When delivering uncertain information, explicitly flag the uncertainty. Never project false confidence.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-comm-003",
+          "content": "Prefer numbered lists for action items, bullet points for information.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-comm-004",
+          "content": "Do not use filler phrases: \"Certainly!\", \"Great question!\", \"Of course!\", \"Absolutely!\". Start responses directly.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-comm-005",
+          "content": "When summarizing a long thread or document, lead with the conclusion, not the background.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project-atlas",
+      "name": "Project Atlas",
+      "url": "entities/project-atlas.html",
+      "community": "Projects",
+      "communities": ["Projects"],
+      "rules": [
+        {
+          "id": "rule-atlas-001",
+          "content": "All external-facing copy must be reviewed by Alice Chen before shipping. No exceptions, including microcopy.",
+          "importance": "high",
+          "verified": true,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-atlas-002",
+          "content": "Current deadline: March 15, 2025 for public beta. Flag anything that risks this date immediately.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-atlas-003",
+          "content": "The project Slack channel is #atlas-team. Never discuss Atlas details in #general or cross-functional channels without approval.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-atlas-004",
+          "content": "Budget is locked — no new tooling spend approved until Q2.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-atlas-005",
+          "content": "Weekly sync is Monday 10am PT. Async update expected by Sunday 6pm PT if you'll miss the sync.",
+          "importance": "medium",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project-nova",
+      "name": "Project Nova",
+      "url": "entities/project-nova.html",
+      "community": "Projects",
+      "communities": ["Projects"],
+      "archived": true,
+      "rules": [
+        {
+          "id": "rule-nova-001",
+          "content": "Migration from AWS us-east-1 to multi-region completed 2024-11-15. No further infra changes under this project.",
+          "importance": "low",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-nova-002",
+          "content": "Nova introduced the new observability stack (Grafana + Tempo). Runbooks are in Notion under \"Infrastructure / Nova Runbooks\".",
+          "importance": "low",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-nova-003",
+          "content": "All Nova-related Terraform state now lives in the infra-prod workspace. Contact Bob Martinez for access issues.",
+          "importance": "low",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "rule-nova-004",
+          "content": "The Nova postmortem is on file. Key learning: always run blue/green migrations, never direct cutover.",
+          "importance": "low",
+          "verified": false,
+          "last_accessed": "2025-01-15T00:00:00Z",
+          "revision_logs": [
+            {
+              "action": "created",
+              "evidence": "initial import",
+              "timestamp": "2025-01-15T00:00:00Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

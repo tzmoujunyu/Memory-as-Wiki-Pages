@@ -1,0 +1,12 @@
+{
+  "name": "memwiki",
+  "version": "1.0.0",
+  "description": "Memory Wiki — Agent Memory as Web Pages",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --no-warnings=ExperimentalWarning server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
