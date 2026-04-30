@@ -850,7 +850,7 @@ function queryCacheKey(query) {
     version: memoryVersion(),
     model: LLM_BASE_URL ? LLM_MODEL : 'no-llm',
     embedding_model: EMBEDDING_MODEL || 'no-embedding',
-    strategy: 'edge-first-hybrid-v3',
+    strategy: 'edge-first-hybrid-v4-agent-html',
   })).digest('hex');
 }
 
@@ -1025,6 +1025,38 @@ function rulePageLink(entity, ruleId) {
   return entity ? `${entity.url}#${ruleId}` : `#${ruleId}`;
 }
 
+function anchorToken(value) {
+  return String(value || '').replace(/[^A-Za-z0-9_-]/g, '-');
+}
+
+function agentRuleAnchor(ruleId) {
+  return `agent-rule-${anchorToken(ruleId)}`;
+}
+
+function agentEdgeAnchor(edgeId) {
+  return `agent-edge-${anchorToken(edgeId)}`;
+}
+
+function agentEpisodeAnchor(episodeId) {
+  return `agent-episode-${anchorToken(episodeId)}`;
+}
+
+function routeSlug(name) {
+  return String(name || '').toLowerCase().replace(/\s+/g, '-');
+}
+
+function agentEntityUrl(entityId) {
+  return `/agent/entities/${encodeURIComponent(entityId)}`;
+}
+
+function agentCommunityUrl(communityName) {
+  return `/agent/communities/${encodeURIComponent(routeSlug(communityName))}`;
+}
+
+function agentRuleUrl(entityId, ruleId) {
+  return `${agentEntityUrl(entityId)}#${agentRuleAnchor(ruleId)}`;
+}
+
 function getSourceEpisodes(ruleIds, episodeScores) {
   const byId = new Map();
   if (ruleIds.length) {
@@ -1057,14 +1089,17 @@ function getSourceEpisodes(ruleIds, episodeScores) {
 function buildPagesToVisit(facts, directEntities, relatedEntities) {
   const seen = new Set();
   const pages = [];
-  function add(url, label, reason) {
-    if (!url || seen.has(url)) return;
-    seen.add(url);
-    pages.push({ url, label, reason });
+  function add(url, label, reason, agentUrl) {
+    const key = agentUrl || url;
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    pages.push({ url, label, reason, agent_url: agentUrl || url });
   }
-  for (const fact of facts.slice(0, 8)) add(fact.page_url, `${fact.entity_name} / ${fact.rule_id}`, 'matched_rule');
-  for (const entity of directEntities) add(entity.url, entity.name, 'direct_entity');
-  for (const entity of relatedEntities.slice(0, 6)) add(entity.url, entity.name, 'related_entity');
+  for (const fact of facts.slice(0, 8)) {
+    add(fact.page_url, `${fact.entity_name} / ${fact.rule_id}`, 'matched_rule', fact.agent_url || agentRuleUrl(fact.entity_id, fact.rule_id));
+  }
+  for (const entity of directEntities) add(entity.url, entity.name, 'direct_entity', agentEntityUrl(entity.id));
+  for (const entity of relatedEntities.slice(0, 6)) add(entity.url, entity.name, 'related_entity', agentEntityUrl(entity.id));
   return pages;
 }
 
@@ -1142,11 +1177,16 @@ async function runGraphRAGQuery(query) {
         entity_name: entity.name,
         content: rule.content,
         title: rule.title,
+        tags: rule.tags || [],
+        status: rule.status || 'active',
+        evidence: rule.evidence || '',
         importance: rule.importance,
         verified: rule.verified,
+        last_accessed: rule.last_accessed,
         score: Number(finalScore.toFixed(4)),
         sources: [...hit.sources],
         page_url: rulePageLink(entity, rule.id),
+        agent_url: agentRuleUrl(entity.id, rule.id),
       };
     })
     .filter(Boolean)
@@ -1249,6 +1289,206 @@ async function runGraphRAGQuery(query) {
 
   cacheResponse(query, response);
   return response;
+}
+
+// --- Agent-readable HTML surface ---
+
+function importanceRank(importance) {
+  return ({ high: 3, medium: 2, low: 1 })[importance] || 0;
+}
+
+function sortAgentRules(a, b) {
+  if (Number(b.verified) !== Number(a.verified)) return Number(b.verified) - Number(a.verified);
+  if (importanceRank(b.importance) !== importanceRank(a.importance)) return importanceRank(b.importance) - importanceRank(a.importance);
+  return String(b.last_accessed || '').localeCompare(String(a.last_accessed || ''));
+}
+
+function toAgentRule(entity, rule, extra) {
+  const ruleId = rule.rule_id || rule.id;
+  const entityId = rule.entity_id || entity.id;
+  const entityName = rule.entity_name || entity.name;
+  return {
+    rule_id: ruleId,
+    id: ruleId,
+    entity_id: entityId,
+    entity_name: entityName,
+    title: rule.title || '',
+    content: rule.content,
+    tags: rule.tags || [],
+    status: rule.status || 'active',
+    evidence: rule.evidence || '',
+    importance: rule.importance || 'medium',
+    verified: Boolean(rule.verified),
+    last_accessed: rule.last_accessed || '',
+    score: extra?.score ?? rule.score ?? null,
+    sources: extra?.sources || rule.sources || [],
+    page_url: rule.page_url || rulePageLink(entity, ruleId),
+    agent_url: rule.agent_url || agentRuleUrl(entityId, ruleId),
+    agent_anchor: agentRuleAnchor(ruleId),
+  };
+}
+
+function collectPinnedRules(allEntities, limit) {
+  return allEntities
+    .flatMap(entity => entity.rules.filter(rule => rule.verified).map(rule => toAgentRule(entity, rule)))
+    .sort(sortAgentRules)
+    .slice(0, limit);
+}
+
+function collectImportantRules(allEntities, limit) {
+  return allEntities
+    .flatMap(entity => entity.rules.map(rule => toAgentRule(entity, rule)))
+    .sort(sortAgentRules)
+    .slice(0, limit);
+}
+
+function serializeAgentEdges(edges, allEntities, limit) {
+  const resolveNode = makeNodeResolver(allEntities);
+  return edges.slice(0, limit).map(edge => ({
+    ...serializeEdge(edge, resolveNode),
+    agent_anchor: agentEdgeAnchor(edge.id),
+  }));
+}
+
+function uniqueRelatedEntities(nodes, allEntities, excludedIds) {
+  const byId = new Map(allEntities.map(entity => [entity.id, entity]));
+  const seen = new Set(excludedIds || []);
+  const out = [];
+  for (const node of nodes) {
+    if (node.type !== 'entity' || seen.has(node.id)) continue;
+    const entity = byId.get(node.id);
+    if (!entity) continue;
+    seen.add(node.id);
+    out.push({
+      id: entity.id,
+      name: entity.name,
+      url: entity.url,
+      agent_url: agentEntityUrl(entity.id),
+      communities: entity.communities,
+      archived: entity.archived,
+    });
+  }
+  return out;
+}
+
+function agentPagesToVisit(items) {
+  const seen = new Set();
+  const pages = [];
+  for (const item of items) {
+    if (!item || !item.agent_url || seen.has(item.agent_url)) continue;
+    seen.add(item.agent_url);
+    pages.push(item);
+  }
+  return pages;
+}
+
+function buildAgentIndexContext(allEntities) {
+  const communities = [...new Set(allEntities.flatMap(entity => entity.communities && entity.communities.length ? entity.communities : [entity.community]))]
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b));
+  return {
+    pinned_rules: collectPinnedRules(allEntities, 24),
+    relevant_rules: collectImportantRules(allEntities, 24),
+    related_entities: allEntities.map(entity => ({
+      id: entity.id,
+      name: entity.name,
+      url: entity.url,
+      agent_url: agentEntityUrl(entity.id),
+      communities: entity.communities,
+      archived: entity.archived,
+    })),
+    communities: communities.map(name => ({
+      name,
+      agent_url: agentCommunityUrl(name),
+      url: `communities/${routeSlug(name)}.html`,
+    })),
+    pages_to_visit: agentPagesToVisit([
+      ...communities.map(name => ({ label: name, reason: 'community', url: `communities/${routeSlug(name)}.html`, agent_url: agentCommunityUrl(name) })),
+      ...allEntities.slice(0, 12).map(entity => ({ label: entity.name, reason: 'entity', url: entity.url, agent_url: agentEntityUrl(entity.id) })),
+    ]),
+  };
+}
+
+function buildAgentEntityContext(entity, allEntities) {
+  const expansion = expandGraph([{ type: 'entity', id: entity.id }], 2, 80);
+  const relatedEntities = uniqueRelatedEntities(expansion.nodes, allEntities, new Set([entity.id]));
+  const rules = entity.rules.map(rule => toAgentRule(entity, rule)).sort(sortAgentRules);
+  const communities = entity.communities && entity.communities.length ? entity.communities : [entity.community];
+  const sourceEpisodes = getSourceEpisodes(rules.map(rule => rule.rule_id), new Map())
+    .map(ep => ({ ...ep, agent_anchor: agentEpisodeAnchor(ep.id) }));
+
+  return {
+    entity: {
+      id: entity.id,
+      name: entity.name,
+      url: entity.url,
+      agent_url: agentEntityUrl(entity.id),
+      description: entity.description,
+      tags: entity.tags,
+      communities,
+      archived: entity.archived,
+    },
+    pinned_rules: rules.filter(rule => rule.verified),
+    relevant_rules: rules,
+    related_entities: relatedEntities,
+    source_episodes: sourceEpisodes,
+    pages_to_visit: agentPagesToVisit([
+      ...rules.slice(0, 8).map(rule => ({ label: `${entity.name} / ${rule.rule_id}`, reason: 'entity_rule', url: rule.page_url, agent_url: rule.agent_url })),
+      ...communities.map(name => ({ label: name, reason: 'community', url: `communities/${routeSlug(name)}.html`, agent_url: agentCommunityUrl(name) })),
+      ...relatedEntities.slice(0, 8).map(item => ({ label: item.name, reason: 'related_entity', url: item.url, agent_url: item.agent_url })),
+    ]),
+    edges: serializeAgentEdges(expansion.edges, allEntities, 40),
+    method_trace: {
+      surface: 'agent_entity',
+      graph_seed_count: 1,
+      graph_node_count: expansion.nodes.length,
+      graph_edge_count: expansion.edges.length,
+    },
+  };
+}
+
+function buildAgentCommunityContext(communityName, members, allEntities) {
+  const rules = members
+    .flatMap(entity => entity.rules.map(rule => toAgentRule(entity, rule)))
+    .sort(sortAgentRules);
+  const sourceEpisodes = getSourceEpisodes(rules.slice(0, 16).map(rule => rule.rule_id), new Map())
+    .map(ep => ({ ...ep, agent_anchor: agentEpisodeAnchor(ep.id) }));
+
+  return {
+    community: {
+      name: communityName,
+      url: `communities/${routeSlug(communityName)}.html`,
+      agent_url: agentCommunityUrl(communityName),
+    },
+    pinned_rules: rules.filter(rule => rule.verified),
+    relevant_rules: rules.slice(0, 32),
+    related_entities: members.map(entity => ({
+      id: entity.id,
+      name: entity.name,
+      url: entity.url,
+      agent_url: agentEntityUrl(entity.id),
+      communities: entity.communities,
+      archived: entity.archived,
+    })),
+    source_episodes: sourceEpisodes,
+    pages_to_visit: agentPagesToVisit(members.map(entity => ({
+      label: entity.name,
+      reason: 'community_member',
+      url: entity.url,
+      agent_url: agentEntityUrl(entity.id),
+    }))),
+    method_trace: {
+      surface: 'agent_community',
+      community: communityName,
+      entity_count: members.length,
+      rule_count: rules.length,
+    },
+  };
+}
+
+async function getQueryContext(query) {
+  const cached = cachedResponse(query);
+  return cached || await runGraphRAGQuery(query);
 }
 
 // --- LLM query (OpenAI-compatible) ---
@@ -1489,6 +1729,11 @@ function handleGetGraph(req, res) {
   });
 }
 
+function findCommunityNameBySlug(slug) {
+  return stmts.commNames.all().map(r => r.community)
+    .find(name => routeSlug(name) === slug);
+}
+
 // --- Page route helpers ---
 
 const MIME = { '.css': 'text/css', '.ico': 'image/x-icon', '.png': 'image/png' };
@@ -1537,8 +1782,35 @@ async function handleRequest(req, res) {
 
   // Dynamic pages — generated fresh from SQLite on every request
   const allEntities = getAllEntitiesWithRules();
+  const wantsAgentView = url.searchParams.get('view') === 'agent';
+
+  if (pathname === '/agent' || pathname === '/agent/') {
+    return sendHTML(res, render.agentIndexPage(buildAgentIndexContext(allEntities)));
+  }
+
+  if (pathname === '/agent/query') {
+    const query = String(url.searchParams.get('q') || '').trim();
+    const result = query.length >= 2 ? await getQueryContext(query) : null;
+    return sendHTML(res, render.agentQueryPage(query, result, buildAgentIndexContext(allEntities)));
+  }
+
+  if (pathname.startsWith('/agent/entities/')) {
+    const entityId = decodeURIComponent(pathname.slice('/agent/entities/'.length).replace(/\/$/, ''));
+    const entity = allEntities.find(e => e.id === entityId);
+    if (!entity) return sendJSON(res, 404, { error: `Entity "${entityId}" not found` });
+    return sendHTML(res, render.agentEntityPage(buildAgentEntityContext(entity, allEntities)));
+  }
+
+  if (pathname.startsWith('/agent/communities/')) {
+    const slug = decodeURIComponent(pathname.slice('/agent/communities/'.length).replace(/\/$/, ''));
+    const commName = findCommunityNameBySlug(slug);
+    if (!commName) return sendJSON(res, 404, { error: `Community "${slug}" not found` });
+    const members = allEntities.filter(e => e.communities.includes(commName));
+    return sendHTML(res, render.agentCommunityPage(buildAgentCommunityContext(commName, members, allEntities)));
+  }
 
   if (pathname === '/' || pathname === '/index.html') {
+    if (wantsAgentView) return sendHTML(res, render.agentIndexPage(buildAgentIndexContext(allEntities)));
     return sendHTML(res, render.indexPage(allEntities, stmts.recentAccepted.all('accepted')));
   }
 
@@ -1550,15 +1822,16 @@ async function handleRequest(req, res) {
     const entityId = pathname.slice('/entities/'.length, -'.html'.length);
     const entity = allEntities.find(e => e.id === entityId);
     if (!entity) return sendJSON(res, 404, { error: `Entity "${entityId}" not found` });
+    if (wantsAgentView) return sendHTML(res, render.agentEntityPage(buildAgentEntityContext(entity, allEntities)));
     return sendHTML(res, render.entityPage(entity, entity.rules, allEntities));
   }
 
   if (pathname.startsWith('/communities/') && pathname.endsWith('.html')) {
     const slug = pathname.slice('/communities/'.length, -'.html'.length);
-    const commName = stmts.commNames.all().map(r => r.community)
-      .find(c => c.toLowerCase().replace(/\s+/g, '-') === slug);
+    const commName = findCommunityNameBySlug(slug);
     if (!commName) return sendJSON(res, 404, { error: `Community "${slug}" not found` });
     const members = allEntities.filter(e => e.communities.includes(commName));
+    if (wantsAgentView) return sendHTML(res, render.agentCommunityPage(buildAgentCommunityContext(commName, members, allEntities)));
     return sendHTML(res, render.communityPage(commName, members, allEntities));
   }
 
@@ -1575,6 +1848,7 @@ http.createServer(async (req, res) => {
   console.log('');
   console.log('  POST /api/memory/write                     Submit a proposal');
   console.log('  POST /api/memory/query                     Ask Memory (edge-first Graph/RAG)');
+  console.log('  GET  /agent[/*]                            Agent-readable HTML surface');
   console.log('  GET  /api/memory/proposals[?status=...]    List proposals');
   console.log('  GET  /api/memory/communities               List communities');
   console.log('  GET  /api/memory/edges                     List graph edges');

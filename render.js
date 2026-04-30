@@ -320,6 +320,240 @@ document.addEventListener('DOMContentLoaded', initAskMemory);
 </html>`;
 }
 
+// --- Agent-readable HTML pages ---
+
+function attrToken(value) {
+  return String(value || '').replace(/[^A-Za-z0-9_-]/g, '-');
+}
+
+function agentRuleAnchor(ruleId) {
+  return `agent-rule-${attrToken(ruleId)}`;
+}
+
+function agentEdgeAnchor(edgeId) {
+  return `agent-edge-${attrToken(edgeId)}`;
+}
+
+function agentEpisodeAnchor(episodeId) {
+  return `agent-episode-${attrToken(episodeId)}`;
+}
+
+function uniqBy(items, keyFn) {
+  const seen = new Set();
+  const out = [];
+  for (const item of items || []) {
+    const key = keyFn(item);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
+}
+
+function agentShell(title, subtitle, body) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(title)} - MemoryWiki Agent</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="agent-surface">
+  <main class="agent-main">
+    <header class="agent-header">
+      <a class="agent-home-link" href="/agent">MemoryWiki Agent Surface</a>
+      <h1>${esc(title)}</h1>
+      ${subtitle ? `<p>${esc(subtitle)}</p>` : ''}
+      <form class="agent-query-form" action="/agent/query" method="get">
+        <label for="agent-q">Ask Memory</label>
+        <input id="agent-q" name="q" type="search" placeholder="Query rules, entities, and evidence">
+        <button type="submit">Ask</button>
+      </form>
+    </header>
+${body}
+  </main>
+</body>
+</html>`;
+}
+
+function agentRuleArticle(rule, index) {
+  const ruleId = rule.rule_id || rule.id;
+  const anchor = rule.agent_anchor || agentRuleAnchor(ruleId);
+  const tags = Array.isArray(rule.tags) && rule.tags.length
+    ? `<div class="agent-tags">${rule.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>`
+    : '';
+  const sources = Array.isArray(rule.sources) && rule.sources.length
+    ? `<span>sources: ${esc(rule.sources.join(', '))}</span>`
+    : '';
+  const score = rule.score !== null && rule.score !== undefined ? `<span>score: ${esc(rule.score)}</span>` : '';
+  const evidence = rule.evidence ? `<blockquote>${esc(rule.evidence)}</blockquote>` : '';
+  const title = rule.title ? `<h3>${index}. ${esc(rule.title)}</h3>` : `<h3>${index}. ${esc(rule.entity_name || 'Rule')} / ${esc(ruleId)}</h3>`;
+  return `      <article class="agent-rule" id="${esc(anchor)}" data-memory-id="${esc(ruleId)}">
+        ${title}
+        <p>${esc(rule.content || '')}</p>
+        <dl>
+          <dt>Entity</dt><dd>${esc(rule.entity_name || rule.entity_id || '')}</dd>
+          <dt>Importance</dt><dd>${esc(rule.importance || 'medium')}</dd>
+          <dt>Verified</dt><dd>${rule.verified ? 'true' : 'false'}</dd>
+          <dt>Status</dt><dd>${esc(rule.status || 'active')}</dd>
+          <dt>Last accessed</dt><dd>${esc(fmtDate(rule.last_accessed))}</dd>
+        </dl>
+        ${evidence}
+        ${tags}
+        <p class="agent-links">
+          ${rule.agent_url ? `<a href="${esc(rule.agent_url)}">agent anchor</a>` : ''}
+          ${rule.page_url ? `<a href="/${esc(rule.page_url)}">wiki page</a>` : ''}
+          ${sources}${score}
+        </p>
+      </article>`;
+}
+
+function agentRuleSection(title, rules, emptyText) {
+  const list = rules || [];
+  const content = list.length
+    ? list.map((rule, i) => agentRuleArticle(rule, i + 1)).join('\n')
+    : `      <p class="agent-empty">${esc(emptyText || 'No rules.')}</p>`;
+  return `    <section class="agent-section" aria-labelledby="${esc(attrToken(title))}">
+      <h2 id="${esc(attrToken(title))}">${esc(title)}</h2>
+${content}
+    </section>`;
+}
+
+function agentEntitiesSection(entities) {
+  const list = uniqBy(entities || [], e => e.id);
+  const content = list.length
+    ? `      <ul class="agent-link-list">
+${list.map(entity => `        <li><a href="${esc(entity.agent_url || `/agent/entities/${entity.id}`)}">${esc(entity.name || entity.label || entity.id)}</a><span>${esc((entity.communities || []).join(', '))}${entity.archived ? ' archived' : ''}</span></li>`).join('\n')}
+      </ul>`
+    : '      <p class="agent-empty">No related entities.</p>';
+  return `    <section class="agent-section" aria-labelledby="related-entities">
+      <h2 id="related-entities">Related entities</h2>
+${content}
+    </section>`;
+}
+
+function agentEdgesSection(edges) {
+  const list = edges || [];
+  const content = list.length
+    ? `      <ol class="agent-edge-list">
+${list.map(edge => {
+  const anchor = edge.agent_anchor || agentEdgeAnchor(edge.id);
+  return `        <li id="${esc(anchor)}" data-memory-id="${esc(edge.id)}"><strong>${esc(edge.relation_type)}</strong>: ${esc(edge.from?.label || edge.from?.id || '')} -> ${esc(edge.to?.label || edge.to?.id || '')} <span>weight ${esc(edge.weight)}</span></li>`;
+}).join('\n')}
+      </ol>`
+    : '      <p class="agent-empty">No graph edges in this projection.</p>';
+  return `    <section class="agent-section" aria-labelledby="graph-edges">
+      <h2 id="graph-edges">Graph edges</h2>
+${content}
+    </section>`;
+}
+
+function agentEpisodesSection(episodes) {
+  const list = episodes || [];
+  const content = list.length
+    ? `      <ol class="agent-evidence-list">
+${list.map(ep => {
+  const anchor = ep.agent_anchor || agentEpisodeAnchor(ep.id);
+  const quote = ep.quote ? `<blockquote>${esc(ep.quote)}</blockquote>` : '';
+  return `        <li id="${esc(anchor)}" data-memory-id="${esc(ep.id)}">
+          <h3>${esc(ep.title || ep.id)}</h3>
+          <p>${esc(ep.content || '')}</p>
+          ${quote}
+          <dl><dt>Source</dt><dd>${esc(ep.source || '')}</dd><dt>Created</dt><dd>${esc(fmtDate(ep.created_at))}</dd><dt>Rule</dt><dd>${esc(ep.rule_id || '')}</dd></dl>
+        </li>`;
+}).join('\n')}
+      </ol>`
+    : '      <p class="agent-empty">No source episodes attached.</p>';
+  return `    <section class="agent-section" aria-labelledby="source-evidence">
+      <h2 id="source-evidence">Source evidence</h2>
+${content}
+    </section>`;
+}
+
+function agentPagesSection(pages) {
+  const list = pages || [];
+  const content = list.length
+    ? `      <ol class="agent-link-list">
+${list.map(page => `        <li><a href="${esc(page.agent_url || page.url || '#')}">${esc(page.label || page.agent_url || page.url || '')}</a><span>${esc(page.reason || '')}${page.url ? ` / wiki: ${page.url}` : ''}</span></li>`).join('\n')}
+      </ol>`
+    : '      <p class="agent-empty">No suggested pages.</p>';
+  return `    <section class="agent-section" aria-labelledby="pages-to-visit">
+      <h2 id="pages-to-visit">Pages to visit</h2>
+${content}
+    </section>`;
+}
+
+function agentTraceSection(trace) {
+  const entries = Object.entries(trace || {});
+  const content = entries.length
+    ? `      <dl class="agent-trace">
+${entries.map(([k, v]) => `        <dt>${esc(k)}</dt><dd>${esc(Array.isArray(v) ? v.join(' -> ') : JSON.stringify(v))}</dd>`).join('\n')}
+      </dl>`
+    : '      <p class="agent-empty">No method trace.</p>';
+  return `    <section class="agent-section" aria-labelledby="method-trace">
+      <h2 id="method-trace">Method trace</h2>
+${content}
+    </section>`;
+}
+
+function agentFixedSections(context) {
+  const pinned = context.pinned_rules || [];
+  const pinnedIds = new Set(pinned.map(rule => rule.rule_id || rule.id));
+  const relevant = (context.relevant_rules || []).filter(rule => !pinnedIds.has(rule.rule_id || rule.id));
+  return [
+    agentRuleSection('Pinned rules', pinned, 'No pinned rules.'),
+    agentRuleSection('Relevant rules', relevant, 'No additional relevant rules.'),
+    agentEntitiesSection(context.related_entities || []),
+    agentEdgesSection(context.edges || []),
+    agentEpisodesSection(context.source_episodes || []),
+    agentPagesSection(context.pages_to_visit || []),
+    agentTraceSection(context.method_trace || {}),
+  ].join('\n');
+}
+
+function agentIndexPage(context) {
+  const communities = context.communities && context.communities.length
+    ? `    <section class="agent-section" aria-labelledby="communities">
+      <h2 id="communities">Communities</h2>
+      <ul class="agent-link-list">
+${context.communities.map(c => `        <li><a href="${esc(c.agent_url)}">${esc(c.name)}</a><span>${esc(c.url || '')}</span></li>`).join('\n')}
+      </ul>
+    </section>`
+    : '';
+  return agentShell('Memory index', 'Agent-readable entry point. Core memory is rendered directly in HTML.', `${communities}\n${agentFixedSections({ ...context, edges: [], source_episodes: [], method_trace: { surface: 'agent_index', entity_count: (context.related_entities || []).length } })}`);
+}
+
+function agentQueryPage(query, result, fallbackContext) {
+  if (!result) {
+    return agentShell('Ask Memory', query ? `Query too short: ${query}` : 'Submit a query to inspect structured memory context.', agentFixedSections({ ...fallbackContext, edges: [], source_episodes: [], method_trace: { surface: 'agent_query_empty' } }));
+  }
+  const relevantRules = uniqBy([...(result.direct_rules || []), ...(result.related_rules || [])], r => r.rule_id || r.id);
+  const relatedEntities = uniqBy([...(result.direct_entities || []), ...(result.related_entities || [])], e => e.id);
+  const context = {
+    pinned_rules: relevantRules.filter(rule => rule.verified),
+    relevant_rules: relevantRules,
+    related_entities: relatedEntities,
+    edges: result.context?.edges || [],
+    source_episodes: result.source_episodes || result.context?.episodes || [],
+    pages_to_visit: result.pages_to_visit || [],
+    method_trace: result.method_trace || {},
+  };
+  return agentShell(`Query: ${query}`, `Method: ${result.method || 'graph_rag'}${result.cached ? ' (cached)' : ''}`, agentFixedSections(context));
+}
+
+function agentEntityPage(context) {
+  const e = context.entity;
+  const meta = `Entity ${e.id}. Communities: ${(e.communities || []).join(', ')}${e.archived ? '. Archived.' : '.'}`;
+  const description = e.description ? `    <section class="agent-section" aria-labelledby="entity-description"><h2 id="entity-description">Entity description</h2><p>${esc(e.description)}</p></section>` : '';
+  return agentShell(e.name, meta, `${description}\n${agentFixedSections(context)}`);
+}
+
+function agentCommunityPage(context) {
+  const c = context.community;
+  return agentShell(c.name, 'Community projection for agent navigation.', agentFixedSections(context));
+}
+
 // --- search.js (dynamically generated, embeds live SEARCH_INDEX) ---
 
 function searchJS(allEntities) {
@@ -396,4 +630,13 @@ document.addEventListener('DOMContentLoaded', initSearch);
 `;
 }
 
-module.exports = { entityPage, communityPage, indexPage, searchJS };
+module.exports = {
+  entityPage,
+  communityPage,
+  indexPage,
+  searchJS,
+  agentIndexPage,
+  agentQueryPage,
+  agentEntityPage,
+  agentCommunityPage,
+};
